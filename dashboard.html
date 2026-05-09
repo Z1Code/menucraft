@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MenuCraft — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f11;
+  --surface:#1a1a1f;
+  --surface2:#242429;
+  --border:#2e2e35;
+  --text:#f4f4f5;
+  --muted:#71717a;
+  --accent:#FF6B35;
+  --green:#22c55e;
+  --blue:#3b82f6;
+  --yellow:#f59e0b;
+  --radius:12px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+.sidebar-logo{padding:20px;font-size:16px;font-weight:800;border-bottom:1px solid var(--border);letter-spacing:-0.5px}
+.sidebar-logo span{color:var(--accent)}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section{padding:6px 16px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-radius:0;transition:all .15s;margin:1px 8px;border-radius:8px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--surface2);color:var(--text)}
+.nav-item .icon{font-size:15px;width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700}
+.sidebar-user{padding:16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#FF6B35,#FF3B30);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:13px;font-weight:600}
+.user-plan{font-size:11px;color:var(--muted)}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.topbar-title{font-size:15px;font-weight:700}
+.topbar-actions{display:flex;gap:10px;align-items:center}
+.btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:opacity .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:#555}
+.page{padding:28px;display:none}
+.page.active{display:block}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.kpi-value{font-size:30px;font-weight:800;letter-spacing:-1px;margin-bottom:4px}
+.kpi-change{font-size:12px;color:var(--green);font-weight:500}
+.kpi-change.down{color:#f87171}
+
+/* TABLE */
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.table-header h2{font-size:15px;font-weight:700}
+.search-bar{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--text);outline:none;width:240px}
+.search-bar::placeholder{color:var(--muted)}
+.filter-tabs{display:flex;gap:4px;margin-bottom:16px}
+.filter-tab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);color:var(--muted);transition:all .15s}
+.filter-tab.active,.filter-tab:hover{background:var(--surface2);color:var(--text);border-color:#555}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.table-row{display:grid;grid-template-columns:1fr 140px 120px 100px 100px 80px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);font-size:13px;transition:background .15s}
+.table-row:last-child{border-bottom:none}
+.table-row:hover{background:var(--surface2)}
+.table-head{background:var(--surface2);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.table-head:hover{background:var(--surface2)}
+.restaurant-info{display:flex;align-items:center;gap:10px}
+.restaurant-avatar{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.restaurant-name{font-weight:600;font-size:13px}
+.restaurant-city{font-size:12px;color:var(--muted)}
+.status-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.status-pill.active{background:rgba(34,197,94,.12);color:var(--green)}
+.status-pill.pending{background:rgba(245,158,11,.12);color:var(--yellow)}
+.status-pill.sent{background:rgba(59,130,246,.12);color:var(--blue)}
+.status-pill.new{background:rgba(255,107,53,.12);color:var(--accent)}
+.action-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+.action-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* EMAIL COMPOSER */
+.composer{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-top:24px}
+.composer h3{font-size:14px;font-weight:700;margin-bottom:16px}
+.composer-field{margin-bottom:14px}
+.composer-field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.composer-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text);outline:none;font-family:'Inter',sans-serif}
+.composer-input:focus{border-color:var(--accent)}
+.composer-input.textarea{height:120px;resize:vertical}
+.ai-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,107,53,.1);color:var(--accent);border:1px solid rgba(255,107,53,.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;margin-bottom:12px}
+
+/* CHART PLACEHOLDER */
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.chart-title{font-size:13px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.chart-sub{font-size:12px;color:var(--muted)}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:12px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bar{width:100%;border-radius:4px 4px 0 0;background:var(--surface2);transition:background .2s}
+.bar.filled{background:linear-gradient(to top,var(--accent),#ff9a70)}
+.bar-label{font-size:10px;color:var(--muted)}
+.donut-wrap{display:flex;flex-direction:column;gap:10px;justify-content:center;height:100%}
+.donut-item{display:flex;align-items:center;justify-content:space-between}
+.donut-dot{width:8px;height:8px;border-radius:50%;margin-right:8px}
+.donut-label{font-size:12px;color:var(--muted);display:flex;align-items:center}
+.donut-val{font-size:13px;font-weight:700}
+
+/* SETTINGS TOGGLE */
+.toggle{position:relative;width:40px;height:22px;display:inline-block}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#3f3f46;border-radius:22px;cursor:pointer;transition:.2s}
+.toggle-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-slider{background:var(--green)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)}
+.setting-label{font-size:14px;font-weight:500}
+.setting-desc{font-size:12px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">Menu<span>Craft</span></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="showPage('overview',this)"><span class="icon">📊</span>Resumen</div>
+    <div class="nav-item" onclick="showPage('leads',this)"><span class="icon">🗺️</span>Leads<span class="nav-badge">24</span></div>
+    <div class="nav-item" onclick="showPage('emails',this)"><span class="icon">📧</span>Emails<span class="nav-badge">7</span></div>
+    <div class="nav-item" onclick="showPage('sites',this)"><span class="icon">🌐</span>Sitios</div>
+    <div class="nav-section">Herramientas</div>
+    <div class="nav-item" onclick="showPage('composer',this)"><span class="icon">✍️</span>Redactar email</div>
+    <div class="nav-item" onclick="alert('Próximamente: generador de mockups IA')"><span class="icon">🎨</span>Mockup IA</div>
+    <div class="nav-section">Cuenta</div>
+    <div class="nav-item" onclick="showPage('settings',this)"><span class="icon">⚙️</span>Configuración</div>
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar">JF</div>
+    <div>
+      <div class="user-name">Juan Fernández</div>
+      <div class="user-plan">Plan Pro · 5 sitios</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Resumen</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="alert('Exportando informe CSV...')">Exportar</button>
+      <button class="btn btn-primary" onclick="showPage('leads',document.querySelector('.nav-item:nth-child(3)'));document.getElementById('page-title').textContent='Leads'">+ Nuevo lead</button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW PAGE -->
+  <div class="page active" id="page-overview">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Leads captados <span>📍</span></div>
+        <div class="kpi-value" style="color:var(--blue)">1,247</div>
+        <div class="kpi-change">↑ +142 esta semana</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Emails enviados <span>📧</span></div>
+        <div class="kpi-value" style="color:var(--accent)">893</div>
+        <div class="kpi-change">↑ 71.6% tasa apertura</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Sitios activos <span>🌐</span></div>
+        <div class="kpi-value" style="color:var(--green)">340</div>
+        <div class="kpi-change">↑ +18 este mes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">MRR <span>💶</span></div>
+        <div class="kpi-value">€14.2k</div>
+        <div class="kpi-change">↑ +8.3% vs. mes anterior</div>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">Conversiones por semana <span class="chart-sub">Últimas 7 semanas</span></div>
+        <div class="bar-chart">
+          <div class="bar-wrap"><div class="bar filled" style="height:60%"></div><div class="bar-label">S1</div></div>
+          <div class="bar-wrap"><div class="bar filled" style="height:45%"></div><div class="bar-label">S2</div></div>
+          <div class="bar-wrap"><div class="bar filled" style="height:70%"></div><div class="bar-label">S3</div></div>
+          <div class="bar-wrap"><div class="bar filled" style="height:80%"></div><div class="bar-label">S4</div></div>
+          <div class="bar-wrap"><div class="bar filled" style="height:55%"></div><div class="bar-label">S5</div></div>
+          <div class="bar-wrap"><div class="bar filled" style="height:90%"></div><div class="bar-label">S6</div></div>
+          <div class="bar-wrap"><div class="bar filled" style="height:100%"></div><div class="bar-label">S7</div></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Estado de leads</div>
+        <div class="donut-wrap">
+          <div class="donut-item"><div class="donut-label"><div class="donut-dot" style="background:var(--accent)"></div>Nuevo</div><div class="donut-val">354</div></div>
+          <div class="donut-item"><div class="donut-label"><div class="donut-dot" style="background:var(--blue)"></div>Email enviado</div><div class="donut-val">553</div></div>
+          <div class="donut-item"><div class="donut-label"><div class="donut-dot" style="background:var(--yellow)"></div>En negociación</div><div class="donut-val">200</div></div>
+          <div class="donut-item"><div class="donut-label"><div class="donut-dot" style="background:var(--green)"></div>Convertido</div><div class="donut-val">340</div></div>
+          <div class="donut-item"><div class="donut-label"><div class="donut-dot" style="background:#3f3f46"></div>Perdido</div><div class="donut-val">147</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADS PAGE -->
+  <div class="page" id="page-leads">
+    <div class="table-header">
+      <h2>Leads captados · Google Maps</h2>
+      <input class="search-bar" placeholder="🔍  Buscar restaurante..."/>
+    </div>
+    <div class="filter-tabs">
+      <div class="filter-tab active">Todos (1,247)</div>
+      <div class="filter-tab">Nuevo (354)</div>
+      <div class="filter-tab">Email enviado (553)</div>
+      <div class="filter-tab">Convertido (340)</div>
+    </div>
+    <div class="table-card">
+      <div class="table-row table-head"><div>Restaurante</div><div>Categoría</div><div>Estado</div><div>Rating</div><div>Plan</div><div>Acción</div></div>
+      <div class="table-row">
+        <div class="restaurant-info"><div class="restaurant-avatar" style="background:#fff3e0">🍝</div><div><div class="restaurant-name">Restaurante Lilia</div><div class="restaurant-city">Madrid · Malasaña</div></div></div>
+        <div style="color:var(--muted);font-size:12px">Italiana</div>
+        <div><span class="status-pill pending">⏳ Email enviado</span></div>
+        <div style="font-size:13px">⭐ 4.7</div>
+        <div style="color:var(--muted);font-size:12px">—</div>
+        <div><button class="action-btn" onclick="window.open('restaurante-lilia.html','_blank')">Ver mockup</button></div>
+      </div>
+      <div class="table-row">
+        <div class="restaurant-info"><div class="restaurant-avatar" style="background:#e0f2fe">🍣</div><div><div class="restaurant-name">Sakura Sushi Bar</div><div class="restaurant-city">Barcelona · Eixample</div></div></div>
+        <div style="color:var(--muted);font-size:12px">Japonesa</div>
+        <div><span class="status-pill active">✅ Activo</span></div>
+        <div style="font-size:13px">⭐ 4.8</div>
+        <div style="color:var(--green);font-size:12px">Pro · €59/mes</div>
+        <div><button class="action-btn">Ver sitio</button></div>
+      </div>
+      <div class="table-row">
+        <div class="restaurant-info"><div class="restaurant-avatar" style="background:#fce4ec">🥘</div><div><div class="restaurant-name">El Rincón de Paco</div><div class="restaurant-city">Valencia · Ruzafa</div></div></div>
+        <div style="color:var(--muted);font-size:12px">Tapas</div>
+        <div><span class="status-pill new">🆕 Nuevo</span></div>
+        <div style="font-size:13px">⭐ 4.5</div>
+        <div style="color:var(--muted);font-size:12px">—</div>
+        <div><button class="action-btn">Enviar email</button></div>
+      </div>
+      <div class="table-row">
+        <div class="restaurant-info"><div class="restaurant-avatar" style="background:#e8f5e9">🥩</div><div><div class="restaurant-name">La Parrilla del Norte</div><div class="restaurant-city">Bilbao · Casco Viejo</div></div></div>
+        <div style="color:var(--muted);font-size:12px">Asador</div>
+        <div><span class="status-pill active">✅ Activo</span></div>
+        <div style="font-size:13px">⭐ 4.9</div>
+        <div style="color:var(--green);font-size:12px">Básico · €29/mes</div>
+        <div><button class="action-btn">Ver sitio</button></div>
+      </div>
+      <div class="table-row">
+        <div class="restaurant-info"><div class="restaurant-avatar" style="background:#ede7f6">🍔</div><div><div class="restaurant-name">Burger Lab Madrid</div><div class="restaurant-city">Madrid · Lavapiés</div></div></div>
+        <div style="color:var(--muted);font-size:12px">Americana</div>
+        <div><span class="status-pill sent">📧 Email enviado</span></div>
+        <div style="font-size:13px">⭐ 4.3</div>
+        <div style="color:var(--muted);font-size:12px">—</div>
+        <div><button class="action-btn">Seguimiento</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAILS PAGE -->
+  <div class="page" id="page-emails">
+    <div style="margin-bottom:24px">
+      <h2 style="font-size:15px;font-weight:700;margin-bottom:4px">Campañas de email</h2>
+      <p style="font-size:13px;color:var(--muted)">Personalizados automáticamente con el nombre del dueño y el link al mockup</p>
+    </div>
+    <div class="table-card" style="margin-bottom:24px">
+      <div class="table-row table-head" style="grid-template-columns:1fr 120px 80px 80px 60px"><div>Campaña</div><div>Enviados</div><div>Abiertos</div><div>Respuestas</div><div>Conv.</div></div>
+      <div class="table-row" style="grid-template-columns:1fr 120px 80px 80px 60px">
+        <div><div style="font-weight:600;font-size:13px">Madrid — Restaurantes Italianos</div><div style="font-size:12px;color:var(--muted)">Enviado 3 May 2026</div></div>
+        <div style="font-size:13px">142</div>
+        <div style="font-size:13px;color:var(--green)">78%</div>
+        <div style="font-size:13px;color:var(--yellow)">23</div>
+        <div style="font-size:13px;color:var(--green);font-weight:700">8</div>
+      </div>
+      <div class="table-row" style="grid-template-columns:1fr 120px 80px 80px 60px">
+        <div><div style="font-weight:600;font-size:13px">Barcelona — Japonesa & Fusión</div><div style="font-size:12px;color:var(--muted)">Enviado 28 Abr 2026</div></div>
+        <div style="font-size:13px">88</div>
+        <div style="font-size:13px;color:var(--green)">65%</div>
+        <div style="font-size:13px;color:var(--yellow)">15</div>
+        <div style="font-size:13px;color:var(--green);font-weight:700">12</div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <h3>✍️ Redactar campaña nueva</h3>
+      <div class="ai-badge">✦ Generado con IA · Personalizado por restaurante</div>
+      <div class="composer-field">
+        <label>Ciudad & Tipo de cocina</label>
+        <input class="composer-input" placeholder="Ej: Valencia · Cocina mediterránea"/>
+      </div>
+      <div class="composer-field">
+        <label>Asunto del email</label>
+        <input class="composer-input" value="Hola {nombre}, creamos tu menú digital 🍽️"/>
+      </div>
+      <div class="composer-field">
+        <label>Cuerpo del email</label>
+        <textarea class="composer-input textarea">Hola {nombre},
+
+He creado un sitio web gratuito para {restaurante} — puedes verlo aquí: {link_mockup}
+
+Incluye tu carta completa, precios y un botón de reservas. Sin coste para ver, y si te gusta puedes activarlo desde €29/mes.
+
+Un saludo,
+Juan</textarea>
+      </div>
+      <button class="btn btn-primary" onclick="alert('📧 Enviando campaña a 340 restaurantes filtrados...')">Enviar campaña ↗</button>
+    </div>
+  </div>
+
+  <!-- SITES PAGE -->
+  <div class="page" id="page-sites">
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="kpi-label">Sitios activos</div><div class="kpi-value" style="color:var(--green)">340</div><div class="kpi-change">↑ +18 este mes</div></div>
+      <div class="kpi"><div class="kpi-label">Mockups pendientes</div><div class="kpi-value" style="color:var(--yellow)">553</div><div class="kpi-change">Esperando respuesta</div></div>
+      <div class="kpi"><div class="kpi-label">MRR total</div><div class="kpi-value">€14.2k</div><div class="kpi-change">↑ +8.3% mensual</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-row table-head" style="grid-template-columns:1fr 140px 120px 100px 80px"><div>Sitio</div><div>Dominio</div><div>Plan</div><div>Visitas/mes</div><div>Acción</div></div>
+      <div class="table-row" style="grid-template-columns:1fr 140px 120px 100px 80px">
+        <div class="restaurant-info"><div class="restaurant-avatar" style="background:#e0f2fe">🍣</div><div><div class="restaurant-name">Sakura Sushi Bar</div><div class="restaurant-city">Barcelona</div></div></div>
+        <div style="font-size:12px;color:var(--muted)">sakura-sushi.es</div>
+        <div><span class="status-pill active">Pro</span></div>
+        <div style="font-size:13px;font-weight:600">1,240</div>
+        <div><button class="action-btn">Editar</button></div>
+      </div>
+      <div class="table-row" style="grid-template-columns:1fr 140px 120px 100px 80px">
+        <div class="restaurant-info"><div class="restaurant-avatar" style="background:#e8f5e9">🥩</div><div><div class="restaurant-name">La Parrilla del Norte</div><div class="restaurant-city">Bilbao</div></div></div>
+        <div style="font-size:12px;color:var(--muted)">parrilla-norte.com</div>
+        <div><span class="status-pill sent">Básico</span></div>
+        <div style="font-size:13px;font-weight:600">834</div>
+        <div><button class="action-btn">Editar</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPOSER PAGE -->
+  <div class="page" id="page-composer">
+    <div style="max-width:640px">
+      <h2 style="font-size:15px;font-weight:700;margin-bottom:4px">Redactar email de prospección</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:24px">La IA personaliza cada mensaje con el nombre del dueño, dirección y link al mockup.</p>
+      <div class="composer">
+        <div class="ai-badge">✦ IA activa · Personalización automática</div>
+        <div class="composer-field"><label>Destinatario</label><input class="composer-input" placeholder="carlos@restaurantelilia.com"/></div>
+        <div class="composer-field"><label>Nombre del dueño</label><input class="composer-input" placeholder="Carlos"/></div>
+        <div class="composer-field"><label>Link al mockup</label><input class="composer-input" value="menucraft.io/preview/restaurante-lilia-madrid"/></div>
+        <div class="composer-field"><label>Asunto</label><input class="composer-input" value="Hola Carlos, creamos tu menú digital 🍽️"/></div>
+        <div class="composer-field"><label>Mensaje</label><textarea class="composer-input textarea">Hola Carlos,
+
+He visto que Restaurante Lilia tiene muy buenas valoraciones en Google Maps (4.7 ⭐) y quería compartirte algo.
+
+Hemos creado un menú digital para vosotros — puedes verlo aquí:
+👉 menucraft.io/preview/restaurante-lilia-madrid
+
+Incluye tu carta completa, precios y reservas. Sin coste para verlo. Si te gusta, lo activamos bajo tu dominio en 24 horas desde €29/mes.
+
+Un saludo,
+Juan del equipo MenuCraft</textarea></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" onclick="alert('Vista previa del email generada')">Vista previa</button>
+          <button class="btn btn-primary" onclick="alert('✅ Email enviado a carlos@restaurantelilia.com')">Enviar ahora ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="page-settings">
+    <h2 style="font-size:15px;font-weight:700;margin-bottom:24px">Configuración</h2>
+    <div class="table-card" style="padding:0 20px">
+      <div class="setting-row">
+        <div><div class="setting-label">Scraping automático de Google Maps</div><div class="setting-desc">Busca nuevos restaurantes cada 24h según tus filtros</div></div>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Email automático a nuevos leads</div><div class="setting-desc">Envía el mockup personalizado sin intervención manual</div></div>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Generación de mockup con IA</div><div class="setting-desc">Usa los colores y logo del restaurante para el diseño</div></div>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Notificaciones de respuestas</div><div class="setting-desc">Aviso por Telegram cuando un restaurante responde</div></div>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row" style="border:none">
+        <div><div class="setting-label">Filtro mínimo de rating</div><div class="setting-desc">Solo contactar restaurantes con 4.0+ estrellas</div></div>
+        <select class="composer-input" style="width:auto;padding:6px 12px">
+          <option>4.0+ ⭐</option>
+          <option>4.3+ ⭐</option>
+          <option selected>4.5+ ⭐</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const titles={overview:'Resumen',leads:'Leads · Google Maps',emails:'Campañas de email',sites:'Sitios activos',composer:'Redactar email',settings:'Configuración'};
+  document.getElementById('page-title').textContent=titles[id]||id;
+}
+</script>
+</body>
+</html>

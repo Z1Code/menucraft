@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Restaurante Lilia — Menú Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#1a1a2e;--accent:#e8a87c;--text:#1a1a1a;--muted:#6b7280;--bg:#fafaf8;--surface:#fff;--border:#eee}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+
+/* MOCKUP BANNER */
+.mockup-banner{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:12px 24px;text-align:center;font-size:13px;font-weight:500;position:sticky;top:0;z-index:200}
+.mockup-banner strong{color:var(--accent)}
+.mockup-banner a{color:var(--accent);text-decoration:none;font-weight:700;margin-left:8px}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.restaurant-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:40px;padding:6px 16px;font-size:12px;color:rgba(255,255,255,.7);margin-bottom:20px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(36px,6vw,64px);color:#fff;font-weight:900;letter-spacing:-1px;line-height:1.1;margin-bottom:12px}
+.hero-sub{font-size:16px;color:rgba(255,255,255,.6);max-width:400px;margin:0 auto 32px}
+.hero-info{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.hero-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:40px;padding:8px 16px;font-size:13px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:6px}
+
+/* NAV TABS */
+.menu-nav{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:40px;z-index:100;overflow-x:auto;white-space:nowrap}
+.menu-nav-inner{display:flex;gap:0;padding:0 24px;max-width:900px;margin:0 auto}
+.tab{padding:16px 20px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.tab.active{color:var(--primary);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--text)}
+
+/* MENU SECTIONS */
+.menu-body{max-width:900px;margin:0 auto;padding:40px 24px}
+.menu-section{display:none;animation:fadeIn .3s ease}
+.menu-section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-bottom:8px;color:var(--primary)}
+.section-desc{font-size:14px;color:var(--muted);margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
+.menu-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;gap:16px;align-items:flex-start;transition:box-shadow .2s}
+.menu-item:hover{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.item-emoji{width:64px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.item-emoji.warm{background:#fff3e0}
+.item-emoji.cool{background:#e8f4fd}
+.item-emoji.green{background:#e8f5e9}
+.item-emoji.red{background:#fce4ec}
+.item-info{flex:1}
+.item-name{font-weight:600;font-size:15px;margin-bottom:4px}
+.item-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.item-meta{display:flex;align-items:center;justify-content:space-between}
+.item-price{font-size:17px;font-weight:700;color:var(--primary)}
+.item-tags{display:flex;gap:4px}
+.tag{background:#f1f5f9;color:#64748b;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:500}
+.tag.veg{background:#dcfce7;color:#15803d}
+.tag.pop{background:#fef3c7;color:#b45309}
+
+/* RESERVE BUTTON */
+.reserve-bar{background:var(--primary);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;bottom:0;z-index:100}
+.reserve-bar p{font-size:13px;color:rgba(255,255,255,.6)}
+.reserve-bar strong{display:block;font-size:15px;font-weight:600}
+.reserve-btn{background:var(--accent);color:var(--primary);padding:10px 24px;border-radius:40px;font-size:14px;font-weight:700;border:none;cursor:pointer;transition:opacity .2s}
+.reserve-btn:hover{opacity:.85}
+
+/* CTA UPGRADE */
+.upgrade-cta{margin:40px 0;background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:16px;padding:40px;text-align:center;color:#fff}
+.upgrade-cta h3{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:8px}
+.upgrade-cta p{color:rgba(255,255,255,.6);font-size:14px;margin-bottom:24px}
+.upgrade-btn{display:inline-block;background:var(--accent);color:var(--primary);padding:12px 28px;border-radius:40px;font-weight:700;font-size:14px;text-decoration:none}
+
+/* FOOTER */
+footer{text-align:center;padding:32px 24px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="mockup-banner">
+  👋 <strong>Hola Carlos</strong>, hemos creado este sitio web gratuito para <strong>Restaurante Lilia</strong> — es tuyo si lo quieres.
+  <a href="index.html">Contratar ahora →</a>
+</div>
+
+<div class="hero">
+  <div class="restaurant-badge">🍝 Cocina Italiana · Madrid</div>
+  <h1>Restaurante Lilia</h1>
+  <p class="hero-sub">Auténtica cocina italiana de temporada en el corazón de Malasaña</p>
+  <div class="hero-info">
+    <div class="hero-pill">📍 Calle Fuencarral 42, Madrid</div>
+    <div class="hero-pill">📞 +34 91 555 12 34</div>
+    <div class="hero-pill">🕐 13:00 – 23:30</div>
+    <div class="hero-pill">⭐ 4.7 (312 reseñas)</div>
+  </div>
+</div>
+
+<div class="menu-nav">
+  <div class="menu-nav-inner">
+    <div class="tab active" onclick="showTab('entrantes',this)">Entrantes</div>
+    <div class="tab" onclick="showTab('pasta',this)">Pastas</div>
+    <div class="tab" onclick="showTab('pizzas',this)">Pizzas</div>
+    <div class="tab" onclick="showTab('carnes',this)">Carnes & Pescados</div>
+    <div class="tab" onclick="showTab('postres',this)">Postres</div>
+    <div class="tab" onclick="showTab('bebidas',this)">Bebidas</div>
+  </div>
+</div>
+
+<div class="menu-body">
+
+  <div class="menu-section active" id="entrantes">
+    <h2 class="section-title">Entrantes</h2>
+    <p class="section-desc">Para compartir y comenzar bien la noche · Todo fresco cada día</p>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="item-emoji warm">🧅</div>
+        <div class="item-info">
+          <div class="item-name">Cipolla in agrodolce</div>
+          <div class="item-desc">Cebollitas confitadas en vinagre balsámico con piñones tostados y hierbas frescas</div>
+          <div class="item-meta">
+            <div class="item-price">€8.50</div>
+            <div class="item-tags"><span class="tag veg">🌿 Vegano</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji cool">🦑</div>
+        <div class="item-info">
+          <div class="item-name">Carpaccio di polpo</div>
+          <div class="item-desc">Pulpo cocido laminado fino con aceite de oliva virgen, limón y rúcula salvaje</div>
+          <div class="item-meta">
+            <div class="item-price">€14.00</div>
+            <div class="item-tags"><span class="tag pop">🔥 Popular</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji warm">🧀</div>
+        <div class="item-info">
+          <div class="item-name">Burrata di bufala</div>
+          <div class="item-desc">Burrata cremosa de Puglia con tomate de temporada, albahaca y AOVE siciliano</div>
+          <div class="item-meta">
+            <div class="item-price">€12.50</div>
+            <div class="item-tags"><span class="tag veg">🌿 Vegetariano</span><span class="tag pop">🔥 Popular</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji green">🥬</div>
+        <div class="item-info">
+          <div class="item-name">Insalata di stagione</div>
+          <div class="item-desc">Lechugas del mercado, hinojo, naranja sanguina, nueces y vinagreta de mostaza antigua</div>
+          <div class="item-meta">
+            <div class="item-price">€9.00</div>
+            <div class="item-tags"><span class="tag veg">🌿 Vegano</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-section" id="pasta">
+    <h2 class="section-title">Pastas</h2>
+    <p class="section-desc">Elaboradas a mano diariamente · Harina tipo 00 de molino artesanal</p>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="item-emoji warm">🍝</div>
+        <div class="item-info">
+          <div class="item-name">Tagliatelle al ragù bianco</div>
+          <div class="item-desc">Pasta fresca con ragù de ternera y cerdo, vino blanco y hierbas de la Toscana</div>
+          <div class="item-meta">
+            <div class="item-price">€17.50</div>
+            <div class="item-tags"><span class="tag pop">🔥 Estrella</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji red">🫙</div>
+        <div class="item-info">
+          <div class="item-name">Paccheri alla Norma</div>
+          <div class="item-desc">Pasta tubular con berenjena frita, tomate San Marzano, ricotta salata y albahaca</div>
+          <div class="item-meta">
+            <div class="item-price">€15.00</div>
+            <div class="item-tags"><span class="tag veg">🌿 Vegetariano</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji cool">🦞</div>
+        <div class="item-info">
+          <div class="item-name">Linguine all'astice</div>
+          <div class="item-desc">Langosta fresca con tomate cherry, guindilla, ajo y aceite de oliva del sur</div>
+          <div class="item-meta">
+            <div class="item-price">€28.00</div>
+            <div class="item-tags"><span class="tag pop">🔥 Premium</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji green">🌾</div>
+        <div class="item-info">
+          <div class="item-name">Risotto ai funghi porcini</div>
+          <div class="item-desc">Arroz Carnaroli con caldo de porcini, mantequilla de calidad, parmesano y trufa negra</div>
+          <div class="item-meta">
+            <div class="item-price">€19.00</div>
+            <div class="item-tags"><span class="tag veg">🌿 Vegetariano</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-section" id="pizzas">
+    <h2 class="section-title">Pizzas</h2>
+    <p class="section-desc">Masa madre de 48h · Horno de leña importado de Nápoles</p>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="item-emoji red">🍕</div>
+        <div class="item-info">
+          <div class="item-name">Margherita classica</div>
+          <div class="item-desc">Tomate San Marzano DOP, mozzarella fior di latte, albahaca fresca y AOVE</div>
+          <div class="item-meta">
+            <div class="item-price">€13.00</div>
+            <div class="item-tags"><span class="tag veg">🌿 Vegetariano</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji warm">🥩</div>
+        <div class="item-info">
+          <div class="item-name">Diavola</div>
+          <div class="item-desc">Salami picante, mozzarella, jalapeño fresco, tomate y un toque de miel de abeja</div>
+          <div class="item-meta">
+            <div class="item-price">€15.50</div>
+            <div class="item-tags"><span class="tag pop">🔥 Popular</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-section" id="carnes">
+    <h2 class="section-title">Carnes & Pescados</h2>
+    <p class="section-desc">Del mercado de la Cebada · Producto de temporada</p>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="item-emoji red">🥩</div>
+        <div class="item-info">
+          <div class="item-name">Tagliata di manzo</div>
+          <div class="item-desc">Entrecot de vaca rubia gallega, rúcula, parmesano laminado y pimienta rosa</div>
+          <div class="item-meta">
+            <div class="item-price">€26.00</div>
+            <div class="item-tags"><span class="tag pop">🔥 Premium</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji cool">🐟</div>
+        <div class="item-info">
+          <div class="item-name">Branzino in crosta di sale</div>
+          <div class="item-desc">Lubina en costra de sal marina con hinojo, limón y aceite de albahaca</div>
+          <div class="item-meta">
+            <div class="item-price">€22.00</div>
+            <div class="item-tags"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-section" id="postres">
+    <h2 class="section-title">Postres</h2>
+    <p class="section-desc">Elaboración propia · Recetas de la nonna</p>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="item-emoji warm">☕</div>
+        <div class="item-info">
+          <div class="item-name">Tiramisù della casa</div>
+          <div class="item-desc">La receta original de la abuela, con café espresso, mascarpone y bizcochos savoiardi</div>
+          <div class="item-meta">
+            <div class="item-price">€7.50</div>
+            <div class="item-tags"><span class="tag pop">🔥 Estrella</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji cool">🍋</div>
+        <div class="item-info">
+          <div class="item-name">Panna cotta al limoncello</div>
+          <div class="item-desc">Crema suave con coulis de limoncello artesanal y frutos rojos de temporada</div>
+          <div class="item-meta">
+            <div class="item-price">€6.50</div>
+            <div class="item-tags"><span class="tag veg">🌿 Vegetariano</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-section" id="bebidas">
+    <h2 class="section-title">Bebidas</h2>
+    <p class="section-desc">Selección de vinos italianos y cócteles de autor</p>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="item-emoji cool">🍷</div>
+        <div class="item-info">
+          <div class="item-name">Copa de Barolo DOCG</div>
+          <div class="item-desc">Nebbiolo de las Langhe, Piamonte — taninos elegantes, fruta roja y especias</div>
+          <div class="item-meta"><div class="item-price">€9.00</div></div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji warm">🍋</div>
+        <div class="item-info">
+          <div class="item-name">Aperol Spritz</div>
+          <div class="item-desc">Aperol, Prosecco DOC Treviso, soda y rodaja de naranja fresca</div>
+          <div class="item-meta"><div class="item-price">€8.00</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="upgrade-cta">
+    <h3>¿Te gusta lo que ves, Carlos?</h3>
+    <p>Este sitio puede ser tuyo con tu propio dominio, QR para mesas y panel de edición.<br/>Sin ningún conocimiento técnico necesario.</p>
+    <a href="index.html" class="upgrade-btn">Ver planes desde €29/mes →</a>
+  </div>
+</div>
+
+<div class="reserve-bar">
+  <div>
+    <strong>Restaurante Lilia</strong>
+    <p>Abierto ahora · Cierran a las 23:30</p>
+  </div>
+  <button class="reserve-btn" onclick="alert('📅 Sistema de reservas — se integra con tu plataforma actual')">Reservar mesa</button>
+</div>
+
+<footer>
+  Sitio creado por <a href="index.html">MenuCraft</a> · Menú actualizado: Mayo 2026
+</footer>
+
+<script>
+function showTab(id,el){
+  document.querySelectorAll('.menu-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
